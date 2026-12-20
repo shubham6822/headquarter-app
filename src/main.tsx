@@ -9,6 +9,8 @@ import { ToastProvider } from './components/ui';
 import { AppShell } from './components/AppShell';
 import { InboxPage } from './pages/Inbox';
 import { AgentsPage } from './pages/Agents';
+import { AttentionPage } from './pages/Attention';
+import { FollowupsPage } from './pages/Followups';
 import { DashboardPage } from './pages/Dashboard';
 import { AccountPage } from './pages/Account';
 import { IntegrationsPage } from './pages/Integrations';
@@ -27,6 +29,9 @@ const router = createBrowserRouter([
       { path: '/dashboard', Component: DashboardPage },
       { path: '/inbox', Component: InboxPage },
       { path: '/agents', Component: AgentsPage },
+      { path: '/attention', Component: AttentionPage },
+      { path: '/comments', element: <Navigate to="/attention" replace /> },
+      { path: '/followups', Component: FollowupsPage },
       { path: '/integrations', Component: IntegrationsPage },
       { path: '/accounts/:id', Component: AccountPage },
     ],

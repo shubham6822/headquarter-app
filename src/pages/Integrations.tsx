@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ArrowRight, Plus, TriangleAlert } from '../components/icons';
+import Gmail from '@thesvg/react/gmail';
+import Outlook from '@thesvg/react/microsoft-outlook';
+import { ArrowRight, Mail, Plus, TriangleAlert } from '../components/icons';
 import { connectUrl, type Channel, type ConnectApp, type Overview } from '../lib/api';
 import { compact, messagingLimit } from '../lib/format';
 import { SOCIAL_APPS, UPCOMING_APPS, type SocialApp } from '../lib/integrations';
@@ -87,6 +89,12 @@ export function IntegrationsPage() {
           ))}
         </div>
       )}
+
+      <div className="section-title">
+        <h2>Email</h2>
+        <span>Customer complaints often arrive by email too</span>
+      </div>
+      <EmailCard />
 
       <div className="section-title">
         <h2>Coming soon</h2>
@@ -246,4 +254,69 @@ function detail(ch: Channel): string {
     return [ch.profile?.category, ch.profile && `${compact(ch.profile.followers)} followers`].filter(Boolean).join(' · ');
   const l = messagingLimit(ch.profile?.phone.messagingLimitTier);
   return [ch.handle, l.label !== '—' && `${l.label} customers a day`].filter(Boolean).join(' · ');
+}
+
+/* ---------- email (dummy: connects in memory only) ---------- */
+
+const MAIL = [
+  { id: 'gmail', name: 'Gmail / Google Workspace', Logo: Gmail },
+  { id: 'outlook', name: 'Outlook / Microsoft 365', Logo: Outlook },
+];
+
+function EmailCard() {
+  const toast = useToast();
+  const [acct, setAcct] = useState<{ id: string; address: string } | null>(null);
+  const connected = MAIL.find((m) => m.id === acct?.id);
+
+  return (
+    <section className={`appcard${acct ? ' on' : ''}`}>
+      <div className="hd">
+        <span className="picon" style={{ width: 48, height: 48 }}>
+          {connected ? <connected.Logo width={48} height={48} aria-hidden /> : <Mail width={40} height={40} aria-hidden />}
+        </span>
+        <div className="t">
+          <div className="name">
+            <h3>Email</h3>
+            {acct ? <Tag tone="good">Connected</Tag> : <Tag tone="grey">Not connected</Tag>}
+          </div>
+          <small>Log in with Google or Microsoft. We only read the support inbox you pick</small>
+        </div>
+      </div>
+
+      {acct ? (
+        <div className="accs">
+          <div className="acc">
+            <Avatar name={acct.address} size={36} />
+            <div className="who">
+              <b>{acct.address}</b>
+              <small>Complaints are sorted and replies wait for your approval</small>
+            </div>
+            <div className="acts">
+              <button className="btn ghost sm" onClick={() => { setAcct(null); toast('Email disconnected'); }}>
+                Disconnect
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          <dl className="facts">
+            <div><dt>You'll see</dt><dd>Complaints and questions from email in your Inbox</dd></div>
+            <div><dt>You need</dt><dd>A Gmail or Outlook support address</dd></div>
+          </dl>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+            {MAIL.map((m) => (
+              <button
+                key={m.id}
+                className="btn primary"
+                onClick={() => { setAcct({ id: m.id, address: 'support@ashatraders.in' }); toast(`${m.name.split(' ')[0]} connected`); }}
+              >
+                <m.Logo width={16} height={16} aria-hidden /> Connect {m.name.split(' ')[0]}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
 }

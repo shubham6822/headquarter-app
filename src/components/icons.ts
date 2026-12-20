@@ -30,3 +30,7 @@ export { HeartFillIcon as HeartFill } from '@thesvg/ui-react/heart';
 export { MessageCircleFillIcon as MessageCircleFill } from '@thesvg/ui-react/message-circle';
 export { PlayFillIcon as PlayFill } from '@thesvg/ui-react/play';
 export { BotIcon as Bot } from '@thesvg/ui-react/bot';
+export { MessageSquareIcon as MessageSquare } from '@thesvg/ui-react/message-square';
+export { MoonIcon as Moon } from '@thesvg/ui-react/moon';
+export { CheckIcon as Check } from '@thesvg/ui-react/check';
+export { MailIcon as Mail } from '@thesvg/ui-react/mail';

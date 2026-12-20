@@ -154,6 +154,7 @@ export function InboxPage() {
         {active.needsHuman && (
           <div className="ib-handoff">
             <CircleAlert /> The agent handed this over: it needs a person to decide.
+            <button type="button" className="btn sm" style={{ marginLeft: 'auto' }} onClick={() => toast('Follow-up started. See Follow-ups')}>Start follow-up</button>
           </div>
         )}
         <form className="ib-compose" onSubmit={onSubmit}>

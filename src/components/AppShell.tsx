@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
-import { Bot, LayoutGrid, Megaphone, Menu, MessageCircle, Package, PenLine, Plug, Store } from './icons';
+import { Bot, CircleAlert, LayoutGrid, Megaphone, Menu, MessageCircle, PenLine, Plug, RefreshCw } from './icons';
 import { type Overview, type Platform } from '../lib/api';
 import { compact, STALE_MS } from '../lib/format';
 import { primaryOf, useMe, useOverview, useRefreshAll } from '../lib/queries';
@@ -12,8 +12,6 @@ const SOCIAL: Platform[] = ['INSTAGRAM', 'FACEBOOK', 'WHATSAPP'];
 const COMING = [
   { label: 'Create post', Icon: PenLine },
   { label: 'WhatsApp broadcast', Icon: Megaphone },
-  { label: 'Stores', Icon: Store },
-  { label: 'Inventory', Icon: Package },
 ];
 
 const navClass = ({ isActive }: { isActive: boolean }) => `nav${isActive ? ' active' : ''}`;
@@ -85,6 +83,16 @@ export function AppShell() {
               <MessageCircle />
               <span className="label">Inbox</span>
               <Tag className="end">4</Tag>
+            </NavLink>
+            <NavLink to="/attention" className={navClass}>
+              <CircleAlert />
+              <span className="label">Needs you</span>
+              <Tag tone="warn" className="end">5</Tag>
+            </NavLink>
+            <NavLink to="/followups" className={navClass}>
+              <RefreshCw />
+              <span className="label">Follow-ups</span>
+              <Tag tone="warn" className="end">1</Tag>
             </NavLink>
             <NavLink to="/agents" className={navClass}>
               <Bot />
