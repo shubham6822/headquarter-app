@@ -7,6 +7,8 @@ import '@fontsource-variable/bricolage-grotesque';
 import './styles.css';
 import { ToastProvider } from './components/ui';
 import { AppShell } from './components/AppShell';
+import { InboxPage } from './pages/Inbox';
+import { AgentsPage } from './pages/Agents';
 import { DashboardPage } from './pages/Dashboard';
 import { AccountPage } from './pages/Account';
 import { IntegrationsPage } from './pages/Integrations';
@@ -23,6 +25,8 @@ const router = createBrowserRouter([
     Component: AppShell,
     children: [
       { path: '/dashboard', Component: DashboardPage },
+      { path: '/inbox', Component: InboxPage },
+      { path: '/agents', Component: AgentsPage },
       { path: '/integrations', Component: IntegrationsPage },
       { path: '/accounts/:id', Component: AccountPage },
     ],

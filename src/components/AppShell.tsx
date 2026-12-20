@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
-import { LayoutGrid, Megaphone, Menu, MessageCircle, Package, PenLine, Plug, Store } from './icons';
+import { Bot, LayoutGrid, Megaphone, Menu, MessageCircle, Package, PenLine, Plug, Store } from './icons';
 import { type Overview, type Platform } from '../lib/api';
 import { compact, STALE_MS } from '../lib/format';
 import { primaryOf, useMe, useOverview, useRefreshAll } from '../lib/queries';
@@ -11,7 +11,6 @@ const SOCIAL: Platform[] = ['INSTAGRAM', 'FACEBOOK', 'WHATSAPP'];
 
 const COMING = [
   { label: 'Create post', Icon: PenLine },
-  { label: 'Comment replies', Icon: MessageCircle },
   { label: 'WhatsApp broadcast', Icon: Megaphone },
   { label: 'Stores', Icon: Store },
   { label: 'Inventory', Icon: Package },
@@ -78,6 +77,18 @@ export function AppShell() {
             <NavLink to="/dashboard" end className={navClass}>
               <LayoutGrid />
               <span className="label">Dashboard</span>
+            </NavLink>
+          </nav>
+
+          <nav className="navgroup" style={{ marginTop: 2 }}>
+            <NavLink to="/inbox" className={navClass}>
+              <MessageCircle />
+              <span className="label">Inbox</span>
+              <Tag className="end">4</Tag>
+            </NavLink>
+            <NavLink to="/agents" className={navClass}>
+              <Bot />
+              <span className="label">Agents</span>
             </NavLink>
           </nav>
 

@@ -29,3 +29,4 @@ export { XIcon as X } from '@thesvg/ui-react/x';
 export { HeartFillIcon as HeartFill } from '@thesvg/ui-react/heart';
 export { MessageCircleFillIcon as MessageCircleFill } from '@thesvg/ui-react/message-circle';
 export { PlayFillIcon as PlayFill } from '@thesvg/ui-react/play';
+export { BotIcon as Bot } from '@thesvg/ui-react/bot';
