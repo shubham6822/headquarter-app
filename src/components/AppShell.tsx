@@ -1,0 +1,137 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router';
+import { LayoutGrid, Megaphone, Menu, MessageCircle, Package, PenLine, Plug, Store } from './icons';
+import { type Overview, type Platform } from '../lib/api';
+import { compact, STALE_MS } from '../lib/format';
+import { primaryOf, useMe, useOverview, useRefreshAll } from '../lib/queries';
+import { Logo } from './Logo';
+import { Avatar, PlatformIcon, PLATFORM_NAME, Tag } from './ui';
+
+const SOCIAL: Platform[] = ['INSTAGRAM', 'FACEBOOK', 'WHATSAPP'];
+
+const COMING = [
+  { label: 'Create post', Icon: PenLine },
+  { label: 'Comment replies', Icon: MessageCircle },
+  { label: 'WhatsApp broadcast', Icon: Megaphone },
+  { label: 'Stores', Icon: Store },
+  { label: 'Inventory', Icon: Package },
+];
+
+const navClass = ({ isActive }: { isActive: boolean }) => `nav${isActive ? ' active' : ''}`;
+
+function followersOf(ch: ReturnType<typeof primaryOf>): number | null {
+  if (!ch?.profile) return null;
+  if (ch.platform === 'INSTAGRAM' || ch.platform === 'FACEBOOK') return ch.profile.followers;
+  return null;
+}
+
+/** Refresh once per visit when saved data is older than 15 minutes (mvp doc §7.5). */
+function useAutoRefresh(data: Overview | undefined) {
+  const refreshAll = useRefreshAll();
+  const done = useRef(false);
+  useEffect(() => {
+    const chs = data?.channels;
+    if (!chs?.length || done.current) return;
+    // Never-synced accounts already show their own error; the seller can retry them by hand.
+    const stale = chs.some((c) => c.lastSyncedAt && Date.now() - new Date(c.lastSyncedAt).getTime() > STALE_MS);
+    if (stale) {
+      done.current = true;
+      refreshAll.mutate(true);
+    }
+  }, [data, refreshAll]);
+}
+
+/** Layout: sidebar + page. */
+export function AppShell() {
+  const me = useMe();
+  const overview = useOverview();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useAutoRefresh(overview.data);
+
+  const channels = overview.data?.channels;
+  const linked = SOCIAL.map((platform) => ({ platform, channel: primaryOf(channels, platform) })).filter((n) => n.channel);
+  const needsAttention =
+    !!overview.data?.connections.some((c) => c.reconnectSoon) || !!channels?.some((c) => c.status !== 'ACTIVE');
+
+  return (
+    <>
+      <div className="mobilebar">
+        <button className="btn ghost icon" onClick={() => setMenuOpen(true)} aria-label="Open menu">
+          <Menu />
+        </button>
+        <Link className="logo" to="/dashboard">
+          <Logo />
+        </Link>
+      </div>
+      <div className="app">
+        {menuOpen && <div className="navscrim" onClick={() => setMenuOpen(false)} />}
+        {/* A link click inside the menu closes it on mobile. */}
+        <aside
+          className={`sidebar${menuOpen ? ' open' : ''}`}
+          onClick={(e) => (e.target as HTMLElement).closest('a') && setMenuOpen(false)}
+        >
+          <Link className="logo" to="/dashboard">
+            <Logo />
+          </Link>
+
+          <nav className="navgroup">
+            <NavLink to="/dashboard" end className={navClass}>
+              <LayoutGrid />
+              <span className="label">Dashboard</span>
+            </NavLink>
+          </nav>
+
+          <div className="navlabel">Social</div>
+          <nav className="navgroup">
+            {linked.map(({ platform, channel }) => {
+              const f = followersOf(channel);
+              return (
+                <NavLink key={platform} to={`/accounts/${channel!.id}`} className={navClass}>
+                  <span className="ic">
+                    <PlatformIcon platform={platform} size={20} />
+                  </span>
+                  <span className="label">{PLATFORM_NAME[platform]}</span>
+                  {channel!.status !== 'ACTIVE' ? (
+                    <span className="end alert" title="Needs attention" />
+                  ) : (
+                    f !== null && (
+                      <Tag tone="grey" className="end">
+                        {compact(f)}
+                      </Tag>
+                    )
+                  )}
+                </NavLink>
+              );
+            })}
+            <NavLink to="/integrations" className={navClass}>
+              <Plug />
+              <span className="label">Integrations</span>
+              {!linked.length ? <Tag className="end">Start here</Tag> : needsAttention && <span className="end alert" title="Needs attention" />}
+            </NavLink>
+          </nav>
+
+          <div className="navlabel">Coming next</div>
+          <div className="navgroup">
+            {COMING.map(({ label, Icon }) => (
+              <div key={label} className="nav soon" aria-disabled>
+                <Icon />
+                <span className="label">{label}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="me">
+            <Avatar name={me.data?.user.name ?? ''} />
+            <div className="id">
+              <b>{me.data?.user.name ?? ''}</b>
+              <small>{me.data?.workspace.name}</small>
+            </div>
+          </div>
+        </aside>
+        <main className="content">
+          <Outlet />
+        </main>
+      </div>
+    </>
+  );
+}
