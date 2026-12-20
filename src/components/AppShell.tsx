@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
-import { Bot, CircleAlert, LayoutGrid, Megaphone, Menu, MessageCircle, PenLine, Plug, RefreshCw } from './icons';
+import { Bot, CircleAlert, LayoutGrid, LogOut, Megaphone, Menu, MessageCircle, PenLine, Plug, RefreshCw, Settings, Users } from './icons';
 import { type Overview, type Platform } from '../lib/api';
 import { compact, STALE_MS } from '../lib/format';
 import { primaryOf, useMe, useOverview, useRefreshAll } from '../lib/queries';
@@ -129,6 +129,18 @@ export function AppShell() {
             </NavLink>
           </nav>
 
+          <div className="navlabel">Workspace</div>
+          <nav className="navgroup">
+            <NavLink to="/team" className={navClass}>
+              <Users />
+              <span className="label">Team</span>
+            </NavLink>
+            <NavLink to="/settings" className={navClass}>
+              <Settings />
+              <span className="label">Settings</span>
+            </NavLink>
+          </nav>
+
           <div className="navlabel">Coming next</div>
           <div className="navgroup">
             {COMING.map(({ label, Icon }) => (
@@ -140,11 +152,16 @@ export function AppShell() {
           </div>
 
           <div className="me">
-            <Avatar name={me.data?.user.name ?? ''} />
-            <div className="id">
-              <b>{me.data?.user.name ?? ''}</b>
-              <small>{me.data?.workspace.name}</small>
-            </div>
+            <Link to="/profile" className="me-link" title="Your profile">
+              <Avatar name={me.data?.user.name ?? ''} />
+              <div className="id">
+                <b>{me.data?.user.name ?? ''}</b>
+                <small>{me.data?.workspace.name}</small>
+              </div>
+            </Link>
+            <Link className="btn ghost icon" to="/login" aria-label="Log out" title="Log out">
+              <LogOut />
+            </Link>
           </div>
         </aside>
         <main className="content">

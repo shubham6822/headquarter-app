@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Gmail from '@thesvg/react/gmail';
-import { Bot, Check, CircleAlert, Mail, MessageCircle, MessageSquare, Package, RefreshCw, X } from '../components/icons';
+import { ArrowLeft, Bot, Check, CircleAlert, Mail, MessageCircle, MessageSquare, Package, RefreshCw, X } from '../components/icons';
 import { Avatar, PlatformIcon, Tag, useToast } from '../components/ui';
 import type { Platform } from '../lib/api';
 
@@ -148,6 +148,7 @@ export function AttentionPage() {
   const [src, setSrc] = useState<Source | 'all'>('all');
   const [showDone, setShowDone] = useState(false);
   const [activeId, setActiveId] = useState(SEED[0].id);
+  const [detail, setDetail] = useState(false); // phones: queue or case, one at a time
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [follow, setFollow] = useState(true);
@@ -171,7 +172,7 @@ export function AttentionPage() {
   const SrcIcon = active ? SOURCE_ICON[active.source] : null;
 
   return (
-    <div className="att">
+    <div className={`att${detail ? ' show-detail' : ''}`}>
       {/* ---------- queue ---------- */}
       <section className="att-queue">
         <div className="att-head">
@@ -196,7 +197,7 @@ export function AttentionPage() {
               {rows.map((c) => {
                 const Icon = SOURCE_ICON[c.source];
                 return (
-                  <button key={c.id} className={`att-row${c.id === active?.id ? ' active' : ''}`} onClick={() => setActiveId(c.id)}>
+                  <button key={c.id} className={`att-row${c.id === active?.id ? ' active' : ''}`} onClick={() => { setActiveId(c.id); setDetail(true); }}>
                     <span className="ib-av">
                       <Avatar name={c.name} size={36} />
                       <span className="ib-badge"><Channel c={c} size={14} /></span>
@@ -218,7 +219,7 @@ export function AttentionPage() {
           {showDone ? 'Hide' : 'Show'} resolved ({done.length})
         </button>
         {showDone && done.map((c) => (
-          <button key={c.id} className={`att-row resolved${c.id === active?.id ? ' active' : ''}`} onClick={() => setActiveId(c.id)}>
+          <button key={c.id} className={`att-row resolved${c.id === active?.id ? ' active' : ''}`} onClick={() => { setActiveId(c.id); setDetail(true); }}>
             <Avatar name={c.name} size={28} />
             <span className="ib-txt"><b>{c.name}</b><small>{c.done}</small></span>
           </button>
@@ -229,6 +230,7 @@ export function AttentionPage() {
       {active ? (
         <section className="att-case">
           <div className="att-scroll">
+            <button type="button" className="btn ghost sm m-back" onClick={() => setDetail(false)}><ArrowLeft /> Back</button>
             <span className="att-where">{SrcIcon && <SrcIcon />} {active.where} · {active.at}</span>
             <h2>{active.mood} {active.summary}</h2>
 

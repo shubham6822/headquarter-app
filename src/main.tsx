@@ -11,6 +11,8 @@ import { InboxPage } from './pages/Inbox';
 import { AgentsPage } from './pages/Agents';
 import { AttentionPage } from './pages/Attention';
 import { FollowupsPage } from './pages/Followups';
+import { LoginPage, OnboardingPage } from './pages/Onboarding';
+import { ProfilePage, SettingsPage, UsersPage } from './pages/Settings';
 import { DashboardPage } from './pages/Dashboard';
 import { AccountPage } from './pages/Account';
 import { IntegrationsPage } from './pages/Integrations';
@@ -22,6 +24,8 @@ const queryClient = new QueryClient({
 
 const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/dashboard" replace /> },
+  { path: '/login', Component: LoginPage },
+  { path: '/onboarding', Component: OnboardingPage },
   { path: '/data-deletion/:code', Component: DataDeletionPage },
   {
     Component: AppShell,
@@ -32,6 +36,9 @@ const router = createBrowserRouter([
       { path: '/attention', Component: AttentionPage },
       { path: '/comments', element: <Navigate to="/attention" replace /> },
       { path: '/followups', Component: FollowupsPage },
+      { path: '/profile', Component: ProfilePage },
+      { path: '/settings', Component: SettingsPage },
+      { path: '/team', Component: UsersPage },
       { path: '/integrations', Component: IntegrationsPage },
       { path: '/accounts/:id', Component: AccountPage },
     ],

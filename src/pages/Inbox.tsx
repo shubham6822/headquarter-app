@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { ArrowUpRight, CircleAlert, CircleCheck } from '../components/icons';
+import { ArrowLeft, ArrowUpRight, CircleAlert, CircleCheck } from '../components/icons';
 import { Avatar, PlatformIcon, Tag, useToast } from '../components/ui';
 import type { Platform } from '../lib/api';
 
@@ -63,6 +63,7 @@ export function InboxPage() {
   const toast = useToast();
   const [convos, setConvos] = useState(SEED);
   const [activeId, setActiveId] = useState('c1');
+  const [detail, setDetail] = useState(false); // phones: list or chat, one at a time
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const [agentOn, setAgentOn] = useState<Record<string, boolean>>({});
   const [draft, setDraft] = useState('');
@@ -79,6 +80,7 @@ export function InboxPage() {
 
   function open(id: string) {
     setActiveId(id);
+    setDetail(true);
     setDraft('');
     update(id, (c) => ({ ...c, unread: 0 }));
   }
@@ -99,7 +101,7 @@ export function InboxPage() {
   }
 
   return (
-    <div className="inbox">
+    <div className={`inbox${detail ? ' show-detail' : ''}`}>
       <section className="ib-list">
         <h3>Inbox</h3>
         <div className="ib-filters">
@@ -132,6 +134,7 @@ export function InboxPage() {
 
       <section className="ib-thread">
         <header>
+          <button type="button" className="btn ghost sm m-back" onClick={() => setDetail(false)}><ArrowLeft /></button>
           <Avatar name={active.name} size={36} />
           <div className="hd">
             <b>{active.name}</b>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, CircleAlert } from '../components/icons';
+import { ArrowLeft, Check, CircleAlert } from '../components/icons';
 import { Avatar, PlatformIcon, Tag, useToast, type TagTone } from '../components/ui';
 import type { Platform } from '../lib/api';
 
@@ -64,6 +64,7 @@ export function FollowupsPage() {
   const toast = useToast();
   const [cases, setCases] = useState(SEED);
   const [activeId, setActiveId] = useState('1');
+  const [detail, setDetail] = useState(false); // phones: list or case, one at a time
   const [src, setSrc] = useState<'all' | 'comment' | 'message'>('all');
   const shown = cases.filter((c) => src === 'all' || c.source === src);
   const active = cases.find((c) => c.id === activeId)!;
@@ -78,7 +79,7 @@ export function FollowupsPage() {
         </div>
       </div>
 
-      <div className="cm-split">
+      <div className={`cm-split${detail ? ' show-detail' : ''}`}>
         <section className="cm-queue">
           <div className="ib-filters">
             {(['all', 'comment', 'message'] as const).map((k) => (
@@ -88,7 +89,7 @@ export function FollowupsPage() {
             ))}
           </div>
           {shown.map((c) => (
-            <button key={c.id} className={`cm-item${c.id === activeId ? ' active' : ''}`} onClick={() => setActiveId(c.id)}>
+            <button key={c.id} className={`cm-item${c.id === activeId ? ' active' : ''}`} onClick={() => { setActiveId(c.id); setDetail(true); }}>
               <Avatar name={c.user} size={32} />
               <span className="ib-txt">
                 <b>{c.user}</b>
@@ -100,6 +101,7 @@ export function FollowupsPage() {
         </section>
 
         <section className="cm-detail">
+          <button type="button" className="btn ghost sm m-back" onClick={() => setDetail(false)}><ArrowLeft /> Back</button>
           <div className="cm-ctx">
             <PlatformIcon platform={active.platform} size={20} />
             <b>{active.user}</b> · {active.issue} · from a {active.source}

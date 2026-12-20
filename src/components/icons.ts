@@ -34,3 +34,5 @@ export { MessageSquareIcon as MessageSquare } from '@thesvg/ui-react/message-squ
 export { MoonIcon as Moon } from '@thesvg/ui-react/moon';
 export { CheckIcon as Check } from '@thesvg/ui-react/check';
 export { MailIcon as Mail } from '@thesvg/ui-react/mail';
+export { SettingsIcon as Settings } from '@thesvg/ui-react/settings';
+export { UsersIcon as Users } from '@thesvg/ui-react/users';
