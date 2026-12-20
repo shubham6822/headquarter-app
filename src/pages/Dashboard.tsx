@@ -5,6 +5,8 @@ import { compact, messagingLimit, timeAgo, titleCase } from '../lib/format';
 import { primaryOf, useMe, useOverview, useRefreshAll } from '../lib/queries';
 import { Avatar, PlatformIcon, PLATFORM_NAME, Spinner, Tag } from '../components/ui';
 import { PostTile } from '../components/media';
+import { CASES, CaseChannel } from './Attention';
+import { FOLLOWUPS } from './Followups';
 import { channelProblem } from '../components/channel';
 
 export function DashboardPage() {
@@ -25,12 +27,22 @@ export function DashboardPage() {
     .sort()
     .at(-1);
 
+  const hour = new Date().getHours();
+  const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const first = me.data?.user.name.split(' ')[0];
+
   return (
     <>
       <div className="pagehead">
         <div>
-          <h1>{title}</h1>
-          <div className="sub">Updated {timeAgo(lastSync)}</div>
+          <div className="eyebrow">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+          <h1>
+            {hello}
+            {first ? `, ${first}` : ''}
+          </h1>
+          <div className="sub">
+            {title} · Updated {timeAgo(lastSync)}
+          </div>
         </div>
         <div className="acts">
           <button className="btn" onClick={() => refreshAll.mutate(false)} disabled={refreshAll.isPending}>
@@ -41,6 +53,18 @@ export function DashboardPage() {
       </div>
 
       <Attention data={data} />
+
+      <div className="today">
+        <NeedsYou />
+        <AgentDay />
+      </div>
+
+      <div className="section-title">
+        <h2>Your social accounts</h2>
+        <Link className="linkbtn" to="/integrations">
+          Manage <ArrowRight />
+        </Link>
+      </div>
       <Stats data={data} />
 
       <div className="dash">
@@ -48,6 +72,92 @@ export function DashboardPage() {
         <Accounts channels={data.channels} />
       </div>
     </>
+  );
+}
+
+/* ---------- people waiting on the seller (demo data, shared with Needs you) ---------- */
+
+const URGENCY_LABEL = { urgent: 'Urgent', today: 'Today', later: 'Later' } as const;
+
+function NeedsYou() {
+  const open = CASES.filter((c) => !c.done);
+  const urgent = open.filter((c) => c.urgency === 'urgent').length;
+  return (
+    <section className="panel needs">
+      <div className="section-title">
+        <h2>Needs you</h2>
+        <Tag tone={urgent ? 'bad' : 'grey'}>{urgent} urgent</Tag>
+      </div>
+      {open.length ? (
+        <ul className="needs-list">
+          {open.slice(0, 4).map((c) => (
+            <li key={c.id}>
+              <Link to="/attention">
+                <span className="needs-av">
+                  <Avatar name={c.name} size={36} />
+                  <span className="ch">
+                    <CaseChannel c={c} size={14} />
+                  </span>
+                </span>
+                <span className="who">
+                  <span className="nm">
+                    {c.name} <span className="mood">{c.mood}</span>
+                  </span>
+                  <span className="hd">{c.summary}</span>
+                </span>
+                <Tag tone={c.urgency === 'urgent' ? 'bad' : c.urgency === 'today' ? 'warn' : 'grey'}>{URGENCY_LABEL[c.urgency]}</Tag>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">Nothing waiting on you. The agent has it covered.</p>
+      )}
+      <Link className="btn primary more-btn" to="/attention">
+        Open all {open.length} <ArrowRight />
+      </Link>
+    </section>
+  );
+}
+
+/* ---------- what the agent did today (demo figures, same as the Needs you page) ---------- */
+
+function AgentDay() {
+  const handled = 118;
+  const handedOver = CASES.filter((c) => !c.done).length;
+  const following = FOLLOWUPS.filter((f) => f.state !== 'resolved').length;
+  const solo = handled - handedOver;
+  return (
+    <section className="panel agentday">
+      <div className="section-title">
+        <h2>Your agent today</h2>
+        <span className="live">
+          <i /> Working
+        </span>
+      </div>
+      <div className="big">
+        <span className="fig">{handled}</span>
+        <span className="muted">chats handled</span>
+      </div>
+      <div className="split" role="img" aria-label={`${solo} settled by the agent, ${handedOver} handed to you`}>
+        <span style={{ flex: solo }} />
+        <span className="you" style={{ flex: Math.max(handedOver, 2) }} />
+      </div>
+      <ul className="kv">
+        <li>
+          <span className="dot" /> Settled on its own <b>{solo}</b>
+        </li>
+        <li>
+          <span className="dot you" /> Handed to you <b>{handedOver}</b>
+        </li>
+        <li>
+          <span className="dot ghost" /> Follow-ups running <b>{following}</b>
+        </li>
+      </ul>
+      <Link className="linkbtn more" to="/followups">
+        See follow-ups <ArrowRight />
+      </Link>
+    </section>
   );
 }
 
@@ -214,7 +324,7 @@ function LatestPosts({ channels }: { channels: Channel[] }) {
     .filter((c) => c.isPrimary && c.status !== 'NEEDS_RECONNECT')
     .flatMap((channel) => channel.recentPosts.filter((p) => p.mediaUrl).map((post) => ({ post, channel })))
     .sort((a, b) => (b.post.postedAt ?? '').localeCompare(a.post.postedAt ?? ''))
-    .slice(0, 8);
+    .slice(0, 4);
   return (
     <section className="panel">
       <div className="section-title">
@@ -314,7 +424,7 @@ function Skeleton() {
       <div className="dash">
         <div className="panel">
           <div className="postgrid">
-            {Array.from({ length: 8 }, (_, i) => (
+            {Array.from({ length: 4 }, (_, i) => (
               <div key={i} className="sk" style={{ aspectRatio: '1/1', borderRadius: 12 }} />
             ))}
           </div>

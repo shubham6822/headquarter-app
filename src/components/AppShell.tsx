@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CASES } from '../pages/Attention';
 import { Link, NavLink, Outlet } from 'react-router';
 import { Bot, CircleAlert, LayoutGrid, LogOut, Megaphone, Menu, MessageCircle, PenLine, Plug, RefreshCw, Settings, Users } from './icons';
 import { type Overview, type Platform } from '../lib/api';
@@ -87,7 +88,7 @@ export function AppShell() {
             <NavLink to="/attention" className={navClass}>
               <CircleAlert />
               <span className="label">Needs you</span>
-              <Tag tone="warn" className="end">5</Tag>
+              <Tag tone="warn" className="end">{CASES.filter((c) => !c.done).length}</Tag>
             </NavLink>
             <NavLink to="/followups" className={navClass}>
               <RefreshCw />

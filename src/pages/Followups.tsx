@@ -21,7 +21,7 @@ const STATE: Record<Case['state'], { label: string; tone: TagTone }> = {
   resolved: { label: 'Customer happy', tone: 'good' },
 };
 
-const SEED: Case[] = [
+export const FOLLOWUPS: Case[] = [
   { id: '1', user: 'neha_k', source: 'comment', platform: 'INSTAGRAM', issue: 'Order delay · #1038', state: 'waiting', steps: [
     { who: 'customer', title: 'Commented', text: 'Ordered 10 days ago and still nothing. Very disappointed 😡', when: '20 Dec, 11:42 pm', state: 'done' },
     { who: 'you', title: 'You approved the public reply', text: "We're really sorry about the wait. Tracking is on its way to your DMs.", when: '21 Dec, 9:05 am', state: 'done' },
@@ -62,7 +62,7 @@ const WHO = { customer: 'Customer', agent: 'AI agent', you: 'You' };
 
 export function FollowupsPage() {
   const toast = useToast();
-  const [cases, setCases] = useState(SEED);
+  const [cases, setCases] = useState(FOLLOWUPS);
   const [activeId, setActiveId] = useState('1');
   const [detail, setDetail] = useState(false); // phones: list or case, one at a time
   const [src, setSrc] = useState<'all' | 'comment' | 'message'>('all');

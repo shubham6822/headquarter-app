@@ -29,7 +29,7 @@ type Case = {
   done?: string;
 };
 
-const SEED: Case[] = [
+export const CASES: Case[] = [
   {
     id: 'f1', name: 'Ankita Patel', platform: 'INSTAGRAM', source: 'followup', urgency: 'urgent', mood: '😟', at: '9:00 am',
     summary: 'Still unhappy after the swap: replacement is the wrong size',
@@ -138,16 +138,16 @@ const REPLY_NOTE: Record<Source, string> = {
 };
 const NOTE_IDEAS = ['Be extra apologetic', 'Never offer more than 10% off', 'Call me if they reply angry', 'Offer refund if not fixed by Friday'];
 
-function Channel({ c, size = 16 }: { c: Case; size?: number }) {
+export function CaseChannel({ c, size = 16 }: { c: Case; size?: number }) {
   return c.platform === 'EMAIL' ? <Gmail width={size} height={size} aria-label="Email" /> : <PlatformIcon platform={c.platform} size={size} />;
 }
 
 export function AttentionPage() {
   const toast = useToast();
-  const [cases, setCases] = useState(SEED);
+  const [cases, setCases] = useState(CASES);
   const [src, setSrc] = useState<Source | 'all'>('all');
   const [showDone, setShowDone] = useState(false);
-  const [activeId, setActiveId] = useState(SEED[0].id);
+  const [activeId, setActiveId] = useState(CASES[0].id);
   const [detail, setDetail] = useState(false); // phones: queue or case, one at a time
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [picked, setPicked] = useState<Record<string, string>>({});
@@ -200,7 +200,7 @@ export function AttentionPage() {
                   <button key={c.id} className={`att-row${c.id === active?.id ? ' active' : ''}`} onClick={() => { setActiveId(c.id); setDetail(true); }}>
                     <span className="ib-av">
                       <Avatar name={c.name} size={36} />
-                      <span className="ib-badge"><Channel c={c} size={14} /></span>
+                      <span className="ib-badge"><CaseChannel c={c} size={14} /></span>
                     </span>
                     <span className="ib-txt">
                       <span className="att-top"><b>{c.name}</b><small>{c.at}</small></span>
@@ -238,7 +238,7 @@ export function AttentionPage() {
               <span className="att-who">
                 <Avatar name={active.name} size={28} />
                 <b>{active.name}</b>
-                <Channel c={active} size={14} />
+                <CaseChannel c={active} size={14} />
               </span>
               <span>Since {active.customer.since}</span>
               <span>{active.customer.orders} orders</span>
